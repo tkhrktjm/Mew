@@ -21,30 +21,30 @@ private char version_message[] = "version 7.1 20261120 Mew developing team";
 #include <limits.h>
 
 #if TIME_WITH_SYS_TIME
-# include <sys/time.h>
-# include <time.h>
+#include <sys/time.h>
+#include <time.h>
 #else
-# include <sys/time.h>
+#include <sys/time.h>
 #endif
 
 #if HAVE_DIRENT_H
-# include <dirent.h>
+#include <dirent.h>
 #endif
 
 #if HAVE_FCNTL_H
-# include <fcntl.h>
+#include <fcntl.h>
 #endif
 
 #if HAVE_PWD_H
-# include <pwd.h>
+#include <pwd.h>
 #endif
 
 #if HAVE_SYS_FILE_H
-# include <sys/file.h>
+#include <sys/file.h>
 #endif
 
 #if HAVE_UNISTD_H
-# include <unistd.h>
+#include <unistd.h>
 #endif
 
 enum MBOXTYPE {
@@ -61,26 +61,26 @@ enum MBOXSTATE {
 	ST_BODY,
 };
 
-#define FBUFSIZ		(BUFSIZ * 32)
+#define FBUFSIZ (BUFSIZ * 32)
 #ifndef PATH_MAX
-# define PATH_MAX	1024
+#define PATH_MAX 1024
 #endif
 
-private char	FileBuf[FBUFSIZ];
-private char	Mbox[PATH_MAX];
-private char	MboxLock[PATH_MAX];
-private char	*InboxDir = NULL;
-private char	*Suffix = NULL;
-private int	Use_Suffix = FALSE;
-private int	Suffix_len;
-private int	MboxType;
-private int	Backup;
-private int	GetCur;
-private int	UseCL;
-private int	PreserveUnixFrom;
-private int	CreateMTime = TRUE;
-private int	FileMode = S_IRUSR | S_IWUSR;
-private volatile sig_atomic_t	Exit = 0;
+private char FileBuf[FBUFSIZ];
+private char Mbox[PATH_MAX];
+private char MboxLock[PATH_MAX];
+private char *InboxDir = NULL;
+private char *Suffix = NULL;
+private int Use_Suffix = FALSE;
+private int Suffix_len;
+private int MboxType;
+private int Backup;
+private int GetCur;
+private int UseCL;
+private int PreserveUnixFrom;
+private int CreateMTime = TRUE;
+private int FileMode = S_IRUSR | S_IWUSR;
+private volatile sig_atomic_t Exit = 0;
 
 /****************************************************************
  *
@@ -88,47 +88,45 @@ private volatile sig_atomic_t	Exit = 0;
  *
  */
 
-private NORETURN void	error(const char *, ...);
-private void	usage(const char *);
-private void	help(const char *);
-private void	version(const char *);
-private void	init_env(void);
-private int	get_number(char *);
-private int	get_last_seq(void);
-private int	compare_string(const void *, const void *);
-private int	copyfile(char *, char *);
-private int	movefile(char *, char *, char *, int);
-private int	maildir_names(const char *, char **, char **, char **);
-private int	new_inbox_file(int, char[]);
-private FILE	*open_new_inbox_file(int *, char[]);
-private int	get_from_dir(int, char *, char *, int);
-private int	process_maildir(int);
-private int	lock_mbox(char *);
-private void	unlock_mbox(char *);
-private int	cl_ends_message(FILE *, long);
-private int	process_mbox(int);
-private int	process_stdin(int);
-private void	process(void);
-private int	check_mbox_type(const char *);
-private void	sanity_check(void);
-
+private NORETURN void error(const char *, ...);
+private void usage(const char *);
+private void help(const char *);
+private void version(const char *);
+private void init_env(void);
+private int get_number(char *);
+private int get_last_seq(void);
+private int compare_string(const void *, const void *);
+private int copyfile(char *, char *);
+private int movefile(char *, char *, char *, int);
+private int maildir_names(const char *, char **, char **, char **);
+private int new_inbox_file(int, char[]);
+private FILE *open_new_inbox_file(int *, char[]);
+private int get_from_dir(int, char *, char *, int);
+private int process_maildir(int);
+private int lock_mbox(char *);
+private void unlock_mbox(char *);
+private int cl_ends_message(FILE *, long);
+private int process_mbox(int);
+private int process_stdin(int);
+private void process(void);
+private int check_mbox_type(const char *);
+private void sanity_check(void);
 
 #if !HAVE_FLOCK
-# if HAVE_LOCKF
-#  define flock(a, b)	lockf(a, b, 0)
-#  define LOCK_EX	F_LOCK
-# endif
+#if HAVE_LOCKF
+#define flock(a, b) lockf(a, b, 0)
+#define LOCK_EX F_LOCK
+#endif
 #endif
 
 #ifndef S_ISDIR
-# define S_ISDIR(m)	(((m) & S_IFMT) == S_IFDIR)
+#define S_ISDIR(m) (((m) & S_IFMT) == S_IFDIR)
 #endif
 #ifndef S_ISREG
-# define S_ISREG(m)	(((m) & S_IFMT) == S_IFREG)
+#define S_ISREG(m) (((m) & S_IFMT) == S_IFREG)
 #endif
 
-private char *
-Getlogin(void)
+private char *Getlogin(void)
 {
 #ifdef HAVE_GETLOGIN
 	{
@@ -149,8 +147,7 @@ Getlogin(void)
 	return NULL;
 }
 
-private char *
-Gethomedir(void)
+private char *Gethomedir(void)
 {
 	char *home;
 
@@ -166,8 +163,7 @@ Gethomedir(void)
 	return NULL;
 }
 
-private NORETURN void
-error(const char *fmt, ...)
+private NORETURN void error(const char *fmt, ...)
 {
 	va_list ap;
 	if (warn_prog != NULL)
@@ -188,20 +184,20 @@ error(const char *fmt, ...)
  *
  */
 
+#define LOCK_SUFFIX ".lock"
+#define MAILDIR "Maildir"
+#define MAILDIR_NEW "new"
+#define MAILDIR_CUR "cur"
+#define MAILDIR_TMP "tmp"
 
-#define LOCK_SUFFIX	".lock"
-#define MAILDIR		"Maildir"
-#define MAILDIR_NEW	"new"
-#define MAILDIR_CUR	"cur"
-#define MAILDIR_TMP	"tmp"
-
-private void
-usage(const char *progname) {
-	fprintf(stderr, "Usage: %s [-abchosv] [-d maildir] [-i inboxdir] [-x suffix]\n", progname);
+private void usage(const char *progname)
+{
+	fprintf(stderr,
+		"Usage: %s [-abchosv] [-d maildir] [-i inboxdir] [-x suffix]\n",
+		progname);
 }
 
-private const char *
-help_message[] = {
+private const char *help_message[] = {
 	"    -h            Display this help message.",
 	"    -v            Display the version.",
 	"    -d <mail>     Path to mbox/maildir.",
@@ -222,62 +218,58 @@ help_message[] = {
 	NULL,
 };
 
-private void
-help(const char *progname) {
+private void help(const char *progname)
+{
 	const char **p = help_message;
 
 	fprintf(stderr, "Help: %s\n\n", progname);
 	fprintf(stderr, " Incorporating new mails.\n\n");
 	usage(progname);
-	while (*p) fprintf(stderr, "%s\n", *p++);
+	while (*p)
+		fprintf(stderr, "%s\n", *p++);
 }
 
-private void
-version(const char *progname) {
+private void version(const char *progname)
+{
 	fprintf(stderr, "%s %s\n", progname, version_message);
 }
 
-private int
-check_mbox_type(const char *path)
+private int check_mbox_type(const char *path)
 {
 	struct stat sb;
 
 	if (stat(path, &sb))
 		return T_UNKNOWN;
 	if (S_ISDIR(sb.st_mode)) {
-		char* newdir;
-		char* curdir;
+		char *newdir;
+		char *curdir;
 		int type = T_MAILDIR;
 
 		if (maildir_names(path, &newdir, &curdir, NULL))
 			error("maildir name is not set (%s)", path);
 		if (stat(newdir, &sb) || !S_ISDIR(sb.st_mode) ||
-		    access(newdir, R_OK|W_OK|X_OK))
+		    access(newdir, R_OK | W_OK | X_OK))
 			type = T_UNKNOWN;
-		else if (Backup &&
-			 (stat(curdir, &sb) || !S_ISDIR(sb.st_mode) ||
-			  access(curdir, W_OK)))
+		else if (Backup && (stat(curdir, &sb) || !S_ISDIR(sb.st_mode) ||
+				    access(curdir, W_OK)))
 			type = T_UNKNOWN;
 		free(newdir);
 		free(curdir);
 		return type;
-	}
-	else if (S_ISREG(sb.st_mode))
+	} else if (S_ISREG(sb.st_mode))
 		return T_MBOX;
 	else
 		return T_UNKNOWN;
 }
 
-private const char *
-mbox_path_list[] = {
+private const char *mbox_path_list[] = {
 	"/var/mail/",
 	"/var/spool/mail/",
 	"/usr/spool/mail/",
 	NULL,
 };
 
-private void
-search_mbox_path(void)
+private void search_mbox_path(void)
 {
 	char *home, *mail, *user;
 
@@ -301,8 +293,8 @@ search_mbox_path(void)
 			len = snprintf(Mbox, sizeof(Mbox), "%s%s",
 				       mbox_path_list[i], user);
 			if (len < 0)
-				error("snprintf(%s%s)",
-				      mbox_path_list[i], user);
+				error("snprintf(%s%s)", mbox_path_list[i],
+				      user);
 			/* sizeof(Mbox) is PATH_MAX */
 			if (len >= (int)sizeof(Mbox))
 				error("pathname too long (%s)", user);
@@ -314,22 +306,19 @@ search_mbox_path(void)
 	return;
 }
 
-void
-sig_exit(int signo)
+void sig_exit(int signo)
 {
-	(void)signo;	/* a signal handler takes it */
+	(void)signo; /* a signal handler takes it */
 	Exit = 1;
 }
 
-void
-sig_ignore(int signo)
+void sig_ignore(int signo)
 {
 	/* ignore signal */
-	(void)signo;	/* a signal handler takes it */
+	(void)signo; /* a signal handler takes it */
 }
 
-private void
-set_sighandler(void)
+private void set_sighandler(void)
 {
 #if HAVE_SIGHUP
 	if (signal(SIGHUP, sig_ignore) == SIG_ERR)
@@ -345,8 +334,7 @@ set_sighandler(void)
 		error("can't catch SIGTERM\n");
 }
 
-private void
-init_env(void)
+private void init_env(void)
 {
 	set_sighandler();
 	STRDUP(InboxDir, ".");
@@ -358,8 +346,7 @@ init_env(void)
 	Suffix_len = strlen(Suffix);
 }
 
-private int
-get_number(char *s)
+private int get_number(char *s)
 {
 	int num = 0;
 	unsigned char c;
@@ -381,8 +368,7 @@ get_number(char *s)
 		return 0;
 }
 
-private int
-get_last_seq(void)
+private int get_last_seq(void)
 {
 	struct dirent *dp;
 	DIR *dirp;
@@ -400,17 +386,15 @@ get_last_seq(void)
 	return last;
 }
 
-private int
-compare_string(const void *i, const void *j)
+private int compare_string(const void *i, const void *j)
 {
-	return strcmp(*(char * const *)i, *(char * const *)j);
+	return strcmp(*(char *const *)i, *(char *const *)j);
 }
 
 /* Copy src to dst, which must not exist.  Returns 1 if dst exists.
    On other failures, a warning is printed, dst is removed and -1 is
    returned. */
-private int
-copyfile(char *src, char *dst)
+private int copyfile(char *src, char *dst)
 {
 	struct timeval tv[2];
 	struct stat sb;
@@ -478,7 +462,7 @@ copyfile(char *src, char *dst)
 #endif
 	return 0;
 
- err:
+err:
 	if (dstfd >= 0)
 		close(dstfd);
 	close(srcfd);
@@ -489,8 +473,7 @@ copyfile(char *src, char *dst)
 /* Never replaces tofile: returns 1 if it exists, so that the caller
    can try the next number.  Another incm may have taken the number
    since new_inbox_file() checked it. */
-private int
-movefile(char *fromfile, char *tofile, char *backupfile, int backup)
+private int movefile(char *fromfile, char *tofile, char *backupfile, int backup)
 {
 	int ret;
 
@@ -524,8 +507,8 @@ movefile(char *fromfile, char *tofile, char *backupfile, int backup)
 }
 
 /* maildir has {new,cur,tmp} subdirectory. */
-private int
-maildir_names(const char *maildir, char **newdir, char **curdir, char **tmpdir)
+private int maildir_names(const char *maildir, char **newdir, char **curdir,
+			  char **tmpdir)
 {
 	int len = strlen(maildir) + strlen(MAILDIR_NEW) + 2;
 
@@ -547,15 +530,15 @@ maildir_names(const char *maildir, char **newdir, char **curdir, char **tmpdir)
 }
 
 /* *WARNING* inboxfile requires PATH_MAX bytes */
-private int
-new_inbox_file(int seq, char inboxfile[])
+private int new_inbox_file(int seq, char inboxfile[])
 {
 	char num[PATH_MAX];
 	char *suffix = (Use_Suffix == YES) ? Suffix : "";
 
 	do {
 		snprintf(num, sizeof(num), "%d%s", ++seq, suffix);
-		if (snprintf(inboxfile, PATH_MAX, "%s/%s", InboxDir, num) >= PATH_MAX)
+		if (snprintf(inboxfile, PATH_MAX, "%s/%s", InboxDir, num) >=
+		    PATH_MAX)
 			error("pathname too long (%s/%s)", InboxDir, num);
 		if (access(inboxfile, F_OK) && errno == ENOENT)
 			break;
@@ -564,8 +547,7 @@ new_inbox_file(int seq, char inboxfile[])
 }
 
 /* *WARNING* inboxfile requires PATH_MAX bytes */
-private FILE *
-open_new_inbox_file(int *seq, char inboxfile[])
+private FILE *open_new_inbox_file(int *seq, char inboxfile[])
 {
 	char num[PATH_MAX];
 	int flag = O_EXCL | O_CREAT | O_WRONLY;
@@ -575,7 +557,8 @@ open_new_inbox_file(int *seq, char inboxfile[])
 
 	for (;;) {
 		snprintf(num, sizeof(num), "%d%s", ++*seq, suffix);
-		if (snprintf(inboxfile, PATH_MAX, "%s/%s", InboxDir, num) >= PATH_MAX)
+		if (snprintf(inboxfile, PATH_MAX, "%s/%s", InboxDir, num) >=
+		    PATH_MAX)
 			error("pathname too long (%s/%s)", InboxDir, num);
 		if ((fd = open(inboxfile, flag, FileMode)) >= 0 ||
 		    errno != EEXIST)
@@ -591,8 +574,7 @@ open_new_inbox_file(int *seq, char inboxfile[])
 	return fp;
 }
 
-private int
-get_from_dir(int seq, char *fromdir, char *backupdir, int backup)
+private int get_from_dir(int seq, char *fromdir, char *backupdir, int backup)
 {
 	struct stat sb;
 	struct dirent *dp;
@@ -606,26 +588,25 @@ get_from_dir(int seq, char *fromdir, char *backupdir, int backup)
 	int i;
 	int len;
 
-	MALLOC(list, sizeof(char *)*listsize);
+	MALLOC(list, sizeof(char *) * listsize);
 	if ((dirp = opendir(fromdir)) == NULL)
 		error("opendir(%s)", fromdir);
 	while ((dp = readdir(dirp)) != NULL) {
-		len = snprintf(mailfile, sizeof(mailfile), "%s/%s",
-			       fromdir, dp->d_name);
+		len = snprintf(mailfile, sizeof(mailfile), "%s/%s", fromdir,
+			       dp->d_name);
 		if (len < 0)
 			error("snprintf(%s/%s)", fromdir, dp->d_name);
 		/* sizeof(mailfile) is PATH_MAX */
 		if (len >= (int)sizeof(mailfile))
-			error("pathname too long (%s/%s)",
-			      fromdir, dp->d_name);
+			error("pathname too long (%s/%s)", fromdir, dp->d_name);
 		if (stat(mailfile, &sb))
 			continue;
 		if (!(S_ISREG(sb.st_mode) && (sb.st_mode & S_IRUSR)))
 			continue;
 		if (listend >= listsize) {
 			listsize *= 2;
-			if ((list = (char **)
-			     realloc(list, sizeof(char *)*listsize)) == NULL)
+			if ((list = (char **)realloc(
+				     list, sizeof(char *) * listsize)) == NULL)
 				error("realloc");
 		}
 		STRDUP(list[listend++], dp->d_name);
@@ -635,24 +616,23 @@ get_from_dir(int seq, char *fromdir, char *backupdir, int backup)
 	qsort(list, listend, sizeof(char *), compare_string);
 
 	for (i = 0; i < listend; i++) {
-		len = snprintf(mailfile, sizeof(mailfile), "%s/%s",
-			       fromdir, list[i]);
+		len = snprintf(mailfile, sizeof(mailfile), "%s/%s", fromdir,
+			       list[i]);
 		if (len < 0)
 			error("snprintf(%s/%s)", fromdir, list[i]);
 		/* sizeof(mailfile) is PATH_MAX */
 		if (len >= (int)sizeof(mailfile))
-			error("pathname too long (%s/%s)",
-			      fromdir, list[i]);
+			error("pathname too long (%s/%s)", fromdir, list[i]);
 		if (backup && backupdir != NULL) {
 			len = snprintf(backupfile, sizeof(backupfile),
 				       "%s/%s:2,S", backupdir, list[i]);
 			if (len < 0)
-				error("snprintf(%s/%s:2,S)",
-				      backupdir, list[i]);
+				error("snprintf(%s/%s:2,S)", backupdir,
+				      list[i]);
 			/* sizeof(backupfile) is PATH_MAX */
 			if (len >= (int)sizeof(backupfile))
-				error("pathname too long (%s/%s)",
-				      backupdir, list[i]);
+				error("pathname too long (%s/%s)", backupdir,
+				      list[i]);
 		}
 		do
 			seq = new_inbox_file(seq, inboxfile);
@@ -666,8 +646,7 @@ get_from_dir(int seq, char *fromdir, char *backupdir, int backup)
 	return seq;
 }
 
-private int
-process_maildir(int seq)
+private int process_maildir(int seq)
 {
 	char *newdir, *curdir;
 	if (maildir_names(Mbox, &newdir, &curdir, NULL))
@@ -680,15 +659,15 @@ process_maildir(int seq)
 	return seq;
 }
 
-private int
-lock_mbox(char *lockfile)
+private int lock_mbox(char *lockfile)
 {
 	int fd;
 	int retry = 5;
 	ssize_t wb;
 
 	while (TRUE) {
-	  if ((fd = open(lockfile, O_WRONLY | O_CREAT | O_EXCL, 0666)) < 0) {
+		if ((fd = open(lockfile, O_WRONLY | O_CREAT | O_EXCL, 0666)) <
+		    0) {
 			if (errno == EACCES || errno == EROFS)
 				return 1; /* doesn't need a lockfile, maybe. */
 			else if (errno != EEXIST)
@@ -706,8 +685,7 @@ lock_mbox(char *lockfile)
 					"released (%d)\n",
 					lockfile, retry);
 			}
-		}
-		else {
+		} else {
 			/* lock succeeded. */
 			wb = write(fd, "0", 1);
 			(void)wb; /* the file is the lock, not its content */
@@ -718,8 +696,7 @@ lock_mbox(char *lockfile)
 	}
 }
 
-private void
-unlock_mbox(char *lockfile)
+private void unlock_mbox(char *lockfile)
 {
 	/* Forget the name so that error() does not remove a lock file
 	   that another process has created since. */
@@ -734,8 +711,7 @@ unlock_mbox(char *lockfile)
  * blank lines and then "From " or the end, so that Content-Length cannot
  * take in the next message.
  */
-private int
-cl_ends_message(FILE *fp, long n)
+private int cl_ends_message(FILE *fp, long n)
 {
 	off_t here = ftello(fp);
 	struct stat sb;
@@ -749,16 +725,15 @@ cl_ends_message(FILE *fp, long n)
 		while ((c = getc(fp)) == '\n' || c == '\r')
 			;
 		from[0] = c;
-		ok = c == EOF ||
-		     (fread(from + 1, 1, 4, fp) == 4 && memcmp(from, "From ", 5) == 0);
+		ok = c == EOF || (fread(from + 1, 1, 4, fp) == 4 &&
+				  memcmp(from, "From ", 5) == 0);
 	}
 	if (fseeko(fp, here, SEEK_SET) != 0)
 		error("fseeko(%s)", Mbox);
 	return ok;
 }
 
-private int
-process_mbox(int seq)
+private int process_mbox(int seq)
 {
 	char inboxfile[PATH_MAX];
 	char emptyline[3];
@@ -768,11 +743,11 @@ process_mbox(int seq)
 	FILE *srcfp = NULL;
 	FILE *dstfp = NULL;
 	int state = ST_UNKNOWN;
-	int bytes = -1;		/* UseCL (Content-Length:) */
+	int bytes = -1; /* UseCL (Content-Length:) */
 	int locklen;
 
-	locklen = snprintf(MboxLock, sizeof(MboxLock), "%s%s",
-			   Mbox, LOCK_SUFFIX);
+	locklen =
+		snprintf(MboxLock, sizeof(MboxLock), "%s%s", Mbox, LOCK_SUFFIX);
 	/* sizeof(MboxLock) is PATH_MAX */
 	if (locklen < 0 || locklen >= (int)sizeof(MboxLock)) {
 		MboxLock[0] = NUL; /* no unlinking a cut or broken name */
@@ -789,15 +764,18 @@ process_mbox(int seq)
 	oflag |= O_EXLOCK;
 #endif
 	if ((srcfd = open(Mbox, oflag, 0)) < 0) {
-		warning("open(%s) for rw/truncate", Mbox);  goto rerr;
+		warning("open(%s) for rw/truncate", Mbox);
+		goto rerr;
 	}
 #if !defined(O_EXLOCK) && (HAVE_FLOCK || HAVE_LOCKF)
 	if (flock(srcfd, LOCK_EX) < 0) {
-		warning("flock(%s)", Mbox);  goto rerr;
+		warning("flock(%s)", Mbox);
+		goto rerr;
 	}
 #endif
 	if ((srcfp = fdopen(srcfd, FDREAD)) == NULL) {
-		warning("fdopen(%s) for read", Mbox);  goto rerr;
+		warning("fdopen(%s) for read", Mbox);
+		goto rerr;
 	}
 
 	while ((ln = Getline(srcfp, &len)) != NULL) {
@@ -818,16 +796,17 @@ process_mbox(int seq)
 			}
 			break;
 		case ST_HEADER:
-			if (len < 3 &&
-			    (ln[0] == '\n' || ln[0] == '\r')) {
+			if (len < 3 && (ln[0] == '\n' || ln[0] == '\r')) {
 				STRCPY(emptyline, ln);
 				state = ST_BODY_AFTER_EMPTY_LINE;
-				if (bytes >= 0 && !cl_ends_message(srcfp, bytes))
+				if (bytes >= 0 &&
+				    !cl_ends_message(srcfp, bytes))
 					bytes = -1;
 				break;
 			}
 			if (fwrite(ln, 1, len, dstfp) != len) {
-				warning("fputs(%s)", inboxfile);  goto werr;
+				warning("fputs(%s)", inboxfile);
+				goto werr;
 			}
 			if (UseCL &&
 			    strncasecmp(ln, "Content-Length:", 15) == 0) {
@@ -837,13 +816,16 @@ process_mbox(int seq)
 				errno = 0;
 				n = strtol(ln + 15, &end, 10);
 				bytes = (end != ln + 15 && errno == 0 &&
-					 n >= 0 && n <= INT_MAX) ? (int)n : -1;
+					 n >= 0 && n <= INT_MAX) ?
+						(int)n :
+						-1;
 			}
 			break;
 		case ST_BODY_AFTER_EMPTY_LINE:
 			if (bytes < 0 && strncmp(ln, "From ", 5) == 0) {
 				if (fclose(dstfp)) {
-					dstfp = NULL;  goto cerr;
+					dstfp = NULL;
+					goto cerr;
 				}
 				printf("%d\n", seq);
 
@@ -857,26 +839,25 @@ process_mbox(int seq)
 				}
 				state = ST_HEADER;
 				break;
-			}
-			else if (fputs(emptyline, dstfp) == EOF)
+			} else if (fputs(emptyline, dstfp) == EOF)
 				goto werr;
 			/* FALLTHRU */
 		case ST_BODY:
-			if (len < 3 &&
-			    (ln[0] == '\n' || ln[0] == '\r')) {
+			if (len < 3 && (ln[0] == '\n' || ln[0] == '\r')) {
 				STRCPY(emptyline, ln);
 				state = ST_BODY_AFTER_EMPTY_LINE;
-			}
-			else
+			} else
 				state = ST_BODY;
 
-			if (state == ST_BODY && fwrite(ln, 1, len, dstfp) != len)
+			if (state == ST_BODY &&
+			    fwrite(ln, 1, len, dstfp) != len)
 				goto werr;
 			if (bytes >= 0) {
 				bytes -= len;
 				if (bytes <= 0) {
 					if (fclose(dstfp)) {
-						dstfp = NULL;  goto cerr;
+						dstfp = NULL;
+						goto cerr;
 					}
 					dstfp = NULL;
 					printf("%d\n", seq);
@@ -890,11 +871,13 @@ process_mbox(int seq)
 		free(ln);
 	}
 	if (ferror(srcfp)) {
-		warning("read(%s)", Mbox);  goto werr;
+		warning("read(%s)", Mbox);
+		goto werr;
 	}
 	if (dstfp) {
 		if (fclose(dstfp)) {
-			dstfp = NULL;  goto cerr;
+			dstfp = NULL;
+			goto cerr;
 		}
 		printf("%d\n", seq);
 	}
@@ -910,7 +893,8 @@ process_mbox(int seq)
 			error("fstat(%s)", Mbox);
 		}
 		if (sb.st_size != end)
-			warning("%s changed while reading; not truncated", Mbox);
+			warning("%s changed while reading; not truncated",
+				Mbox);
 		else if (ftruncate(srcfd, 0)) {
 			unlock_mbox(MboxLock);
 			error("ftruncate");
@@ -920,7 +904,7 @@ process_mbox(int seq)
 	unlock_mbox(MboxLock);
 	return seq;
 
- werr:
+werr:
 	/* Only a message being written is removed; inboxfile may be
 	   unset or name a finished message when dstfp is NULL. */
 	if (dstfp) {
@@ -928,19 +912,18 @@ process_mbox(int seq)
 		unlink(inboxfile);
 	}
 	goto rerr;
- cerr:
+cerr:
 	warning("fclose(%s)", inboxfile);
 	unlink(inboxfile);
- rerr:
+rerr:
 	if (srcfp)
 		fclose(srcfp);
 	unlock_mbox(MboxLock);
 	error("process_mbox(%s)", Mbox);
-	return -1;		/* error. not reached */
+	return -1; /* error. not reached */
 }
 
-private int
-process_stdin(int seq)
+private int process_stdin(int seq)
 {
 	char inboxfile[PATH_MAX];
 	char *ln;
@@ -955,32 +938,34 @@ process_stdin(int seq)
 		if (Exit)
 			goto werr;
 		if (fwrite(ln, 1, len, dstfp) != len) {
-			warning("fputs(%s)", inboxfile);  goto werr;
+			warning("fputs(%s)", inboxfile);
+			goto werr;
 		}
 		free(ln);
 	}
 	if (ferror(srcfp)) {
-		warning("read(stdin)");  goto werr;
+		warning("read(stdin)");
+		goto werr;
 	}
 	/* fclose() flushes the data; a failure means a short message. */
 	if (fclose(dstfp)) {
 		dstfp = NULL;
-		warning("fclose(%s)", inboxfile);  goto werr;
+		warning("fclose(%s)", inboxfile);
+		goto werr;
 	}
 	printf("%d\n", seq);
 	return seq;
 
- werr:
+werr:
 	if (dstfp)
 		fclose(dstfp);
 	unlink(inboxfile);
- rerr:
+rerr:
 	error("process_stdin");
-	return -1;		/* error. not reached */
+	return -1; /* error. not reached */
 }
 
-private void
-process(void)
+private void process(void)
 {
 	char mtimefile[PATH_MAX];
 	FILE *fp;
@@ -1005,7 +990,7 @@ process(void)
 
 	/* update .mew-mtime file if new mail arrived */
 	if (!CreateMTime || newseq <= seq)
-		return;		/* no new mail */
+		return; /* no new mail */
 	if (snprintf(mtimefile, sizeof(mtimefile), "%s/%s", InboxDir,
 		     MEW_MTIME_FILE) >= (int)sizeof(mtimefile))
 		error("pathname too long (%s/%s)", InboxDir, MEW_MTIME_FILE);
@@ -1019,8 +1004,7 @@ process(void)
 	fclose(fp);
 }
 
-private void
-sanity_check(void)
+private void sanity_check(void)
 {
 	struct stat sb;
 
@@ -1036,8 +1020,7 @@ sanity_check(void)
 		error("can't find mbox (%s)", Mbox);
 }
 
-int
-main(int argc, char **argv)
+int main(int argc, char **argv)
 {
 	extern char *Optarg;
 	extern int Optind;
@@ -1079,17 +1062,15 @@ main(int argc, char **argv)
 			STRDUP(Suffix, Optarg);
 			Suffix_len = strlen(Suffix);
 			break;
-		case 'p':
-			{
-				/* Base 0 as "%i" of sscanf(): 0600 is octal. */
-				char *end;
-				long mode = strtol(Optarg, &end, 0);
-				if (end == Optarg || *end != NUL ||
-				    mode < 0 || mode > 07777)
-					error("invalid file mode (%s)", Optarg);
-				FileMode = (int)mode;
-			}
-			break;
+		case 'p': {
+			/* Base 0 as "%i" of sscanf(): 0600 is octal. */
+			char *end;
+			long mode = strtol(Optarg, &end, 0);
+			if (end == Optarg || *end != NUL || mode < 0 ||
+			    mode > 07777)
+				error("invalid file mode (%s)", Optarg);
+			FileMode = (int)mode;
+		} break;
 		case 's':
 			MboxType = T_STDIN;
 			break;

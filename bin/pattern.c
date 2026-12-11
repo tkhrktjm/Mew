@@ -23,24 +23,24 @@ enum ptype {
 	P_NUL, /* terminator */
 	P_EXP, /* abstracted expression */
 	P_STR, /* str, "str", "\"" */
-	P_EQ,  /* =   case-insensitive */
+	P_EQ, /* =   case-insensitive */
 	P_CEQ, /* ==  case-sensitive */
 	P_NEQ, /* !=  case-insensitive */
-	P_CNE ,/* !== case-sensitive */
+	P_CNE, /* !== case-sensitive */
 	P_AND, /* &, && */
-	P_OR,  /* |, || */
+	P_OR, /* |, || */
 	P_NOT, /* ! */
 	P_LSQ, /* ( */
-	P_RSQ  /* ) */
+	P_RSQ /* ) */
 };
 
 struct pat {
-	enum ptype typ;  /* See above */
+	enum ptype typ; /* See above */
 	struct pat *prv; /* Doubly linked list */
 	struct pat *nxt; /* Doubly linked list */
 	struct pat *dwn; /* For P_EXP and P_NOT */
-	char *key;       /* For P_STR, P_EQ, P_NEQ */
-	char *val;       /* P_EQ, P_NEQ */
+	char *key; /* For P_STR, P_EQ, P_NEQ */
+	char *val; /* P_EQ, P_NEQ */
 };
 
 /****************************************************************
@@ -50,9 +50,9 @@ struct pat {
  */
 
 private void Pinit(char *);
-private int  Getc(void);
+private int Getc(void);
 private void Ungetc(void);
-private int  token(char **);
+private int token(char **);
 private struct pat *get_pat(void);
 private struct pat *exp_eq(struct pat *);
 private struct pat *exp_sq(struct pat *);
@@ -69,19 +69,18 @@ private int eval_exp(struct pat *);
  */
 
 char *Pvec;
-int  Ppos;
-int  Plim;
+int Ppos;
+int Plim;
 
-private void
-Pinit(char *p) {
+private void Pinit(char *p)
+{
 	Pvec = p;
 	Ppos = 0;
 	Plim = strlen(Pvec);
 }
 
-
-private int
-Getc() {
+private int Getc()
+{
 	if (Ppos < Plim)
 		/* Return the byte as 0..255 so that 0xFF cannot be
 		   mistaken for EOF (-1) on a signed-char platform. */
@@ -91,8 +90,8 @@ Getc() {
 	/* Getc() is to be called even after Getc() returned EOF. */
 }
 
-private void
-Ungetc() {
+private void Ungetc()
+{
 	if (Ppos > 0)
 		Ppos--;
 	else
@@ -109,21 +108,21 @@ Ungetc() {
  * The longest token of a pattern, NUL included.  Not BUFSIZ, which is
  * 8192 with glibc, 1024 on macOS and 512 with MSVC and MinGW.
  */
-#define KEYVAL_MAX	1024
+#define KEYVAL_MAX 1024
 
 private char Keyval[KEYVAL_MAX];
 
 /* Append c to Keyval at index i with a bounds check. Returns the next index. */
-private int
-keyval_put(int i, int c) {
+private int keyval_put(int i, int c)
+{
 	if (i >= (int)sizeof(Keyval) - 1)
 		warn_exit("pattern string is too long.");
 	Keyval[i] = c;
 	return i + 1;
 }
 
-private int
-token(char **ret) {
+private int token(char **ret)
+{
 	int c;
 	int type = P_NUL, i = 0, quoted = NO;
 	*ret = NULL;
@@ -243,7 +242,7 @@ token(char **ret) {
 		break;
 	}
 
- allocstr:
+allocstr:
 	if (type == P_STR) {
 		Keyval[i] = NUL;
 		STRDUP(*ret, Keyval);
@@ -257,8 +256,8 @@ token(char **ret) {
  *
  */
 
-private struct pat *
-get_pat() {
+private struct pat *get_pat()
+{
 	struct pat *p;
 	MALLOC(p, sizeof(struct pat));
 	memset(p, 0, sizeof(struct pat));
@@ -282,13 +281,13 @@ get_pat() {
  *                       key val
  */
 
-private struct pat *
-exp_eq(struct pat *top) {
+private struct pat *exp_eq(struct pat *top)
+{
 	struct pat *n, *p, *q = top;
 
 	while (q != NULL)
-		if (q->typ == P_EQ  || q->typ == P_CEQ ||
-		    q->typ == P_NEQ || q->typ == P_CNE) {
+		if (q->typ == P_EQ || q->typ == P_CEQ || q->typ == P_NEQ ||
+		    q->typ == P_CNE) {
 			if (q->prv == NULL || q->nxt == NULL)
 				warn_exit("broken eq/neq.");
 			if (q->prv->typ != P_STR || q->nxt->typ != P_STR)
@@ -302,7 +301,8 @@ exp_eq(struct pat *top) {
 			p->dwn = n;
 			p->key = NULL;
 			q = q->nxt->nxt;
-			if (q != NULL) q->prv = p;
+			if (q != NULL)
+				q->prv = p;
 			free(p->nxt->nxt);
 			free(p->nxt);
 			p->nxt = q;
@@ -319,19 +319,21 @@ exp_eq(struct pat *top) {
  *                            Y Z   (will be parsed by exp_exp())
  */
 
-private struct pat *
-exp_sq(struct pat *top) {
+private struct pat *exp_sq(struct pat *top)
+{
 	struct pat *p = NULL, *q = top, *n;
 	int level = 0;
 	while (q != NULL) {
 		switch (q->typ) {
 		case P_LSQ:
-			if (level == 0) p = q;
+			if (level == 0)
+				p = q;
 			level++;
 			break;
 		case P_RSQ:
 			level--;
-			if (level < 0) warn_exit("too many ')'.");
+			if (level < 0)
+				warn_exit("too many ')'.");
 			if (level == 0) {
 				if (p->nxt == q)
 					warn_exit("empty '()'.");
@@ -379,8 +381,8 @@ exp_sq(struct pat *top) {
  * P_EXP is a result of exp_sq() or exp_eq().
  */
 
-private struct pat *
-exp_not(struct pat *top) {
+private struct pat *exp_not(struct pat *top)
+{
 	struct pat *n, *m, *p = top, *q;
 	while (p != NULL)
 		if (p->typ == P_NOT) {
@@ -398,7 +400,8 @@ exp_not(struct pat *top) {
 			p->typ = P_EXP;
 			q = q->nxt;
 			free(p->nxt);
-			if (q != NULL) q->prv = p;
+			if (q != NULL)
+				q->prv = p;
 			p->nxt = q;
 			p = q;
 		} else
@@ -422,13 +425,14 @@ exp_not(struct pat *top) {
  *               P_ANDb P_EXP2 P_EXP3
  */
 
-private struct pat *
-exp_lao(struct pat *top, enum ptype lao) {
+private struct pat *exp_lao(struct pat *top, enum ptype lao)
+{
 	struct pat *p = top, *q, *r, *n;
 	int count = 0;
 
 	do {
-		if (p->typ == lao) count++;
+		if (p->typ == lao)
+			count++;
 		q = p;
 		p = p->nxt;
 	} while (p != NULL);
@@ -447,8 +451,10 @@ exp_lao(struct pat *top, enum ptype lao) {
 			n->prv = p->prv;
 			n->nxt = r->nxt;
 			n->dwn = p;
-			if (p->prv != NULL) p->prv->nxt = n;
-			if (r->nxt != NULL) r->nxt->prv = n;
+			if (p->prv != NULL)
+				p->prv->nxt = n;
+			if (r->nxt != NULL)
+				r->nxt->prv = n;
 			p->prv = NULL;
 			r->nxt = NULL;
 			/* swap p and q */
@@ -470,8 +476,8 @@ exp_lao(struct pat *top, enum ptype lao) {
  *
  */
 
-private struct pat *
-exp_exp(struct pat *top) {
+private struct pat *exp_exp(struct pat *top)
+{
 	if (top == NULL)
 		warn_exit("invalid pattern.");
 	top = exp_sq(top);
@@ -487,8 +493,8 @@ exp_exp(struct pat *top) {
  *
  */
 
-private struct pat *
-parse_pattern(char *pattern) {
+private struct pat *parse_pattern(char *pattern)
+{
 	enum ptype type;
 	char *str;
 	struct pat *top = NULL, *p = NULL, *q = NULL;
@@ -524,8 +530,8 @@ parse_pattern(char *pattern) {
  *
  */
 
-private int
-eval_exp(struct pat *p) {
+private int eval_exp(struct pat *p)
+{
 	switch (p->typ) {
 	case P_NOT:
 		if (eval_exp(p->dwn) == TRUE)
@@ -583,13 +589,13 @@ eval_exp(struct pat *p) {
 
 private struct pat *Parsed_pattern;
 
-public void
-pattern_init(char *pattern) {
+public void pattern_init(char *pattern)
+{
 	Parsed_pattern = parse_pattern(pattern);
 }
 
-public int
-pattern_match() {
+public int pattern_match()
+{
 	return eval_exp(Parsed_pattern);
 }
 
@@ -602,10 +608,15 @@ pattern_match() {
 
 private void print_exp(struct pat *, int);
 
-#define leveling(n) {int i; for(i = 0; i < (n); i++) putchar(SP);}
+#define leveling(n)                       \
+	{                                 \
+		int i;                    \
+		for (i = 0; i < (n); i++) \
+			putchar(SP);      \
+	}
 
-private void
-print_exp(struct pat *p, int level){
+private void print_exp(struct pat *p, int level)
+{
 	switch (p->typ) {
 	case P_NOT:
 		leveling(level);
@@ -648,8 +659,7 @@ print_exp(struct pat *p, int level){
 	}
 }
 
-int
-main(int argc, char *argv[])
+int main(int argc, char *argv[])
 {
 	char *progname = getprognm(argv[0]);
 	struct pat *top;

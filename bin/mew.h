@@ -18,53 +18,53 @@
  * Common symbol
  */
 
-#define TRUE  1
+#define TRUE 1
 #define FALSE 0
 
 #define YES 1
-#define NO  0
+#define NO 0
 
 /*
  * File descriptor
  */
 
-#define READ  0
+#define READ 0
 #define WRITE 1
-#define SYNC  3
+#define SYNC 3
 
 /*
  * File mode: "b" is ignored on UNIX.
  */
 
-#define FDREAD	"rb"
-#define FDWRITE	"wb"
+#define FDREAD "rb"
+#define FDWRITE "wb"
 
 /*
  * Control characters
  */
 
-#define NUL  '\0'
-#define CR   '\r'
-#define LF   '\n'
-#define EQ   '='
-#define TAB  '\t'
-#define SP   ' '
-#define DOT  '.'
-#define ESC  '\033'
+#define NUL '\0'
+#define CR '\r'
+#define LF '\n'
+#define EQ '='
+#define TAB '\t'
+#define SP ' '
+#define DOT '.'
+#define ESC '\033'
 #define DEL 127
 
 /*
  * .mew-mtime filename
  */
 
-#define MEW_MTIME_FILE   ".mew-mtime"
+#define MEW_MTIME_FILE ".mew-mtime"
 #define MEW_MTIME_PHRASE "touched by mewl."
 
 /*
  * Suffix
  */
 
-#define SUFFIX   ".mew"
+#define SUFFIX ".mew"
 
 /*
  *
@@ -73,7 +73,11 @@
 #define FILESEP '/'
 
 #define STRCMP(str1, str2) strncmp(str1, str2, strlen(str2))
-#define STRCPY(dst, src) do {strncpy(dst, src, sizeof(dst) - 1); dst[sizeof(dst) -1] = NUL;} while (0)
+#define STRCPY(dst, src)                            \
+	do {                                        \
+		strncpy(dst, src, sizeof(dst) - 1); \
+		dst[sizeof(dst) - 1] = NUL;         \
+	} while (0)
 /* clang-format off */
 #define STRDUP(dst, src) if (((dst) = strdup((src))) == NULL) warn_exit("memory fault.")
 #define MALLOC(p, siz) if (((p) = malloc((siz))) == NULL) warn_exit("memory fault.")
@@ -81,54 +85,54 @@
 /* clang-format on */
 
 #ifndef HAVE_STRNCASECMP
-# ifdef HAVE_STRNICMP
-#  define strncasecmp strnicmp
-# endif
+#ifdef HAVE_STRNICMP
+#define strncasecmp strnicmp
+#endif
 #endif
 
 #ifndef HAVE_CHDIR
-# ifdef HAVE__CHDIR2
-#  define chdir _chdir2
-# endif
+#ifdef HAVE__CHDIR2
+#define chdir _chdir2
+#endif
 #endif
 
 #ifdef HAVE_FCNTL_H
-# include <fcntl.h>
-# ifdef HAVE_IO_H
-#  include <io.h>
-# endif
-# ifdef O_BINARY
-#  ifndef HAVE_SETMODE
-#   ifdef HAVE__SETMODE
-#    define setmode _setmode
-#   endif
-#  endif
-#  ifndef HAVE_FILENO
-#   ifdef HAVE__FILENO
-#    define fileno _fileno
-#   endif
-#  endif
-# define SET_BINARY_MODE(fd) setmode(fileno((fd)),  O_BINARY)
-# else /* O_BINARY */
+#include <fcntl.h>
+#ifdef HAVE_IO_H
+#include <io.h>
+#endif
+#ifdef O_BINARY
+#ifndef HAVE_SETMODE
+#ifdef HAVE__SETMODE
+#define setmode _setmode
+#endif
+#endif
+#ifndef HAVE_FILENO
+#ifdef HAVE__FILENO
+#define fileno _fileno
+#endif
+#endif
+#define SET_BINARY_MODE(fd) setmode(fileno((fd)), O_BINARY)
+#else /* O_BINARY */
 /* clang-format off */
 #define SET_BINARY_MODE(fd) {}
 /* clang-format on */
-# endif /* O_BINARY */
+#endif /* O_BINARY */
 #endif /* HAVE_FCNTL_H */
 
 #ifndef HAVE_USLEEP
-# ifdef HAVE_SLEEP
-#  define usleep(x) Sleep(x / 1000)
-# elif defined(HAVE_POLL)
-#  define usleep(x) poll(0, 0, (x)/1000)
-# endif
+#ifdef HAVE_SLEEP
+#define usleep(x) Sleep(x / 1000)
+#elif defined(HAVE_POLL)
+#define usleep(x) poll(0, 0, (x) / 1000)
+#endif
 #endif
 
 /*
  * External functions and variables
  */
 
-#define public  extern
+#define public extern
 #define private static
 
 /*
@@ -136,11 +140,11 @@
  * that the code after a call is not reached.
  */
 #if defined(__GNUC__)
-# define NORETURN __attribute__((__noreturn__))
+#define NORETURN __attribute__((__noreturn__))
 #elif defined(_MSC_VER)
-# define NORETURN __declspec(noreturn)
+#define NORETURN __declspec(noreturn)
 #else
-# define NORETURN
+#define NORETURN
 #endif
 
 public char *getprognm(char *);

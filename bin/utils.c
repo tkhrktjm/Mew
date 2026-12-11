@@ -19,8 +19,7 @@
 
 char *warn_prog;
 
-public char *
-getprognm(char *filename)
+public char *getprognm(char *filename)
 {
 	char *p, *q;
 
@@ -35,8 +34,7 @@ getprognm(char *filename)
 	return p;
 }
 
-public void
-warning(const char *fmt, ...)
+public void warning(const char *fmt, ...)
 {
 	va_list ap;
 
@@ -44,13 +42,12 @@ warning(const char *fmt, ...)
 		fprintf(stderr, "%s: ", warn_prog);
 	va_start(ap, fmt);
 	if (fmt != NULL)
-                vfprintf(stderr, fmt, ap);
+		vfprintf(stderr, fmt, ap);
 	va_end(ap);
 	fprintf(stderr, "\n");
 }
 
-public NORETURN void
-warn_exit(const char *fmt, ...)
+public NORETURN void warn_exit(const char *fmt, ...)
 {
 	va_list ap;
 
@@ -61,7 +58,7 @@ warn_exit(const char *fmt, ...)
 		fprintf(stderr, "%s: ", warn_prog);
 	va_start(ap, fmt);
 	if (fmt != NULL)
-                vfprintf(stderr, fmt, ap);
+		vfprintf(stderr, fmt, ap);
 	va_end(ap);
 	fprintf(stderr, "\n");
 
@@ -70,8 +67,7 @@ warn_exit(const char *fmt, ...)
 
 #ifndef HAVE_FGETLN
 /* As BSD's fgetln: *len bytes of a line, NULs and all, not terminated. */
-private char*
-fgetln(FILE *fp, size_t *len)
+private char *fgetln(FILE *fp, size_t *len)
 {
 	static size_t bufsize = 0;
 	static char *buf = NULL;
@@ -91,25 +87,23 @@ fgetln(FILE *fp, size_t *len)
 }
 #endif
 
-char*
-Getline(FILE* fp, size_t *lenp)
+char *Getline(FILE *fp, size_t *lenp)
 {
 	char *s, *t;
 	size_t len;
 	if ((t = fgetln(fp, &len)) == NULL)
 		return NULL;
-	MALLOC(s, len+1);
+	MALLOC(s, len + 1);
 	memmove(s, t, len);
 	s[len] = NUL;
 	*lenp = len;
 	return s;
 }
 
-int  Optind = 1;
+int Optind = 1;
 char *Optarg = NULL;
 
-public int
-Getopt(int argc, char *argv[], const char *fmt)
+public int Getopt(int argc, char *argv[], const char *fmt)
 {
 	char *p, c;
 	const char *q;
