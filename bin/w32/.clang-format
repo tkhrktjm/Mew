@@ -1,0 +1,6 @@
+# bin/w32 is not formatted yet: it is built with MSVC only, so the
+# result could not be checked by building it. Remove this file to
+# format it with bin/.clang-format.
+DisableFormat: true
+# DisableFormat does not stop include sorting.
+SortIncludes: Never
