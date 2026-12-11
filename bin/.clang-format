@@ -1,0 +1,53 @@
+# Style for the C sources in bin/: the FreeBSD style, from
+# https://github.com/freebsd/freebsd-src/blob/main/.clang-format
+# Options that make no difference for C are left out, as are
+# ForEachMacros and TypenameMacros, which list FreeBSD's own macros,
+# and IncludeCategories, IncludeBlocks and IncludeIsMainRegex, which
+# order FreeBSD's headers.
+# Made with clang-format 22; another version may format differently or
+# reject an option.
+---
+BasedOnStyle: WebKit
+AlignAfterOpenBracket: DontAlign
+AlignConsecutiveMacros: AcrossEmptyLines
+AlignConsecutiveAssignments: false
+AlignConsecutiveDeclarations: false
+AlignEscapedNewlines: Left
+AlignOperands: false
+AlignTrailingComments: true
+AllowAllArgumentsOnNextLine: false
+AllowAllParametersOfDeclarationOnNextLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: InlineOnly
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AlwaysBreakAfterReturnType: TopLevelDefinitions
+AlwaysBreakBeforeMultilineStrings: false
+BinPackArguments: true
+BinPackParameters: true
+BreakBeforeBinaryOperators: None
+BreakBeforeBraces: WebKit
+BreakBeforeTernaryOperators: false
+BreakStringLiterals: false
+PenaltyBreakAssignment: 100
+PenaltyBreakBeforeFirstCallParameter: 100
+DerivePointerAlignment: false
+SpaceBeforeParens: ControlStatementsExceptForEachMacros
+IndentCaseLabels: false
+IndentPPDirectives: None
+# Format the sources as C, not as C++ as FreeBSD's file says: as C++,
+# "private" and "public" (macros for static and extern) would be taken
+# for access specifiers.
+Language: C
+PointerAlignment: Right
+ContinuationIndentWidth: 4
+IndentWidth: 8
+TabWidth: 8
+ColumnLimit: 80
+UseTab: Always
+SpaceAfterCStyleCast: false
+# Do not sort includes: in bin/ their order matters, as mew.h, which
+# includes config.h, comes first.
+SortIncludes: Never
+KeepEmptyLinesAtTheStartOfBlocks: false
