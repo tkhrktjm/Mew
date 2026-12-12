@@ -965,7 +965,6 @@ decode_header(char *hdr, char *lim) {
 #define nitems(x)	(sizeof((x)) / sizeof((x)[0]))
 #endif
 
-/* clang-format off */
 #define IS_XDIGIT(c) (                  \
 	(('0' <= (c) && (c) <= '9')) || \
 	(('a' <= (c) && (c) <= 'f')) || \
@@ -974,7 +973,6 @@ decode_header(char *hdr, char *lim) {
 	(('0' <= (c) && (c) <= '9'))? (c) - '0' :      \
 	(('a' <= (c) && (c) <= 'f'))? (c) - 'a' + 10 : \
 	(('A' <= (c) && (c) <= 'F'))? (c) - 'A' + 10 : -1)
-/* clang-format on */
 
 /* Decode the word of "size" bytes at "str" if it is an encoded-word. */
 private int
