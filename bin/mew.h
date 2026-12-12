@@ -111,7 +111,7 @@
 # define SET_BINARY_MODE(fd) setmode(fileno((fd)),  O_BINARY)
 # else /* O_BINARY */
 /* clang-format off */
-# define SET_BINARY_MODE(fd) {}
+#define SET_BINARY_MODE(fd) {}
 /* clang-format on */
 # endif /* O_BINARY */
 #endif /* HAVE_FCNTL_H */
