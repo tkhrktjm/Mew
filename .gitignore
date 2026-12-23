@@ -25,3 +25,5 @@ bin/hs/cmew.exe
 bin/hs/dist
 TAGS
 info/dir
+info/tmp.texi
+info/tmpj.texi
